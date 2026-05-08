@@ -4,6 +4,7 @@
 #include "pch.h"
 #include "framework.h"
 #include "RemoteCtrl.h"
+#include "ServerSocket.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -34,6 +35,26 @@ int main()
         else
         {
             // TODO: 在此处为应用程序的行为编写代码。
+            CServerSocket* pserver = CServerSocket::getInstance();
+            int count = 0;
+            if (!pserver->InitSocket()) {
+                MessageBox(NULL, _T("网络异常"), _T("网络初始化失败"), MB_OK | MB_ICONERROR);
+                exit(0);
+            }
+            while (CServerSocket::getInstance()) {
+                if (!pserver->AcceptClient()) {
+                    if (count > 3) {
+                        MessageBox(NULL, _T("网络异常"), _T("多次客户端连接失败,程序已退出"),
+                            MB_OK | MB_ICONERROR);
+                        exit(0);
+                    }
+                    MessageBox(NULL, _T("网络异常"), _T("客户端连接失败"), MB_OK | MB_ICONERROR);
+                    count++;
+                }
+                int ret = pserver->DealCommand();
+                // TODO:
+            }
+            
         }
     }
     else
